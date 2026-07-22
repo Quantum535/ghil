@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/ghil-mark-favicon.svg">
+<title>GHIL — Global Health Innovation Lab</title>
+<style>
+  /* Production faces: an editorial display serif (GT Sectra / Canela tier, or free: Fraunces),
+     neutral grotesk body (free: Instrument Sans), mono meta (IBM Plex Mono).
+     System equivalents below — zero dependencies. */
+  :root{
+    --paper:#FAF8F3; --ink:#1E2126; --soft:#5C636B; --faint:#9A968C;
+    --rule:#D9D4C7; --midnight:#14273D; --cobalt:#1450C8; --saffron:#F0A31C;
+    --serif:"Iowan Old Style","Palatino Nova",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  a:hover{color:var(--cobalt)}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;box-shadow:0 0 0 6px var(--midnight)}
+  h1,h2,h3{margin:0;font-weight:600}
+  p{margin:0 0 1em}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(1.1rem,3.5vw,2.6rem)}
+  .mono{font-family:var(--mono)}
+  .skip{position:absolute;left:-999px;top:0;background:var(--midnight);color:#fff;padding:.6rem 1rem;z-index:99}
+  .skip:focus{left:1rem;top:1rem}
+
+  /* ── the meta bar: real data as ornament ─────────────────────────── */
+  .meta-bar{border-bottom:1px solid var(--ink)}
+  .meta-bar .wrap{display:flex;gap:1.6rem;flex-wrap:wrap;padding-top:.55rem;padding-bottom:.55rem;
+    font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+  .meta-bar b{color:var(--ink);font-weight:600}
+  .meta-bar .push{margin-left:auto}
+  @media (max-width:700px){ .meta-bar .hidesm{display:none} }
+
+  /* ── nav: tiny, counted, no dropdowns ────────────────────────────── */
+  .navrow{border-bottom:1px solid var(--ink)}
+  .navrow .wrap{display:flex;align-items:center;gap:1.8rem;flex-wrap:wrap;padding-top:.9rem;padding-bottom:.9rem}
+  .navrow .brand{display:flex;align-items:center;gap:.55rem;text-decoration:none}
+  .navrow .brand b{font-family:var(--sans);font-weight:700;letter-spacing:.14em;font-size:1rem}
+  .navrow nav{display:flex;gap:1.5rem;flex-wrap:wrap;margin-left:auto;font-size:.85rem}
+  .navrow nav a{text-decoration:none}
+  .navrow nav a i{font-style:normal;font-family:var(--mono);font-size:.68rem;color:var(--faint)}
+  .navrow nav a.go{font-family:var(--mono);font-size:.78rem;color:var(--cobalt)}
+
+  /* ── staircase hero: the mission, built line by line ─────────────── */
+  .stair{padding:clamp(3rem,7vw,5.5rem) 0 clamp(2.6rem,5vw,4rem);border-bottom:1px solid var(--ink)}
+  .stair p{font-family:var(--serif);font-weight:600;line-height:1.04;margin:0;
+    font-size:clamp(1.9rem,6.2vw,5rem);letter-spacing:-.015em;text-wrap:balance}
+  .stair .s1{opacity:.22}
+  .stair .s2{opacity:.42}
+  .stair .s3{opacity:.66}
+  .stair .s4 em{font-style:normal;color:var(--cobalt)}
+  .stair .under{display:flex;gap:2.5rem;flex-wrap:wrap;align-items:baseline;margin-top:2.6rem}
+  .stair .under .label{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+  .stair .under p{font-family:var(--sans);font-weight:400;font-size:.98rem;line-height:1.6;letter-spacing:0;
+    max-width:34rem;color:var(--soft);opacity:1}
+  .stair .under .aside{font-style:italic;color:var(--faint)}
+
+  /* ── section furniture: number + rule ────────────────────────────── */
+  section{border-bottom:1px solid var(--ink)}
+  .sec-head{display:flex;align-items:baseline;gap:1.2rem;padding:1.1rem 0 0}
+  .sec-head .no{font-family:var(--mono);font-size:.7rem;color:var(--saffron);letter-spacing:.1em}
+  .sec-head h2{font-family:var(--mono);font-weight:500;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
+  .sec-head .kept{margin-left:auto;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;color:var(--faint)}
+  @media (max-width:700px){ .sec-head .kept{display:none} }
+
+  /* ── the manifest: numbered plain language ───────────────────────── */
+  .manifest{padding:2.4rem 0 3rem}
+  .manifest .lead-in{font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:600;margin-bottom:1.4rem}
+  .manifest ol{list-style:none;margin:0;padding:0;max-width:52rem}
+  .manifest li{display:grid;grid-template-columns:3rem 1fr;gap:1rem;align-items:baseline;
+    font-family:var(--serif);font-size:clamp(1.15rem,2.2vw,1.6rem);line-height:1.4;padding:.7rem 0;border-top:1px solid var(--rule)}
+  .manifest li::before{content:counter(mn,decimal-leading-zero);counter-increment:mn;
+    font-family:var(--mono);font-size:.75rem;color:var(--saffron)}
+  .manifest ol{counter-reset:mn}
+
+  /* ── the index: programs as giant rows ───────────────────────────── */
+  .index a.row{display:grid;grid-template-columns:3.2rem 1fr auto;gap:1.4rem;align-items:baseline;
+    text-decoration:none;padding:1.35rem 0;border-top:1px solid var(--rule)}
+  .index a.row:first-of-type{border-top:none}
+  .index .no{font-family:var(--mono);font-size:.75rem;color:var(--faint)}
+  .index .name{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,4.2vw,3.1rem);line-height:1.1;letter-spacing:-.01em}
+  .index .name small{display:block;font-family:var(--sans);font-weight:400;font-size:.9rem;letter-spacing:0;color:var(--soft);margin-top:.35rem}
+  .index .st{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);text-align:right;line-height:1.9;white-space:nowrap}
+  .index .st b{display:inline-block;font-weight:500;border:1px solid var(--rule);padding:.1rem .5rem;color:var(--ink)}
+  .index a.row:hover{background:var(--midnight)}
+  .index a.row:hover .name,.index a.row:hover .name small{color:var(--paper)}
+  .index a.row:hover .no{color:var(--saffron)}
+  .index a.row:hover .st{color:#8FA7C4}
+  .index a.row:hover .st b{color:var(--paper);border-color:#3D5A82}
+  .index .all{display:block;padding:1rem 0 1.6rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--cobalt);text-decoration:none}
+  @media (max-width:700px){
+    .index a.row{grid-template-columns:2.2rem 1fr}
+    .index .st{grid-column:2;text-align:left;white-space:normal}
+  }
+
+  /* ── the ledger: resources as a real table ───────────────────────── */
+  .ledger{padding-bottom:1.6rem}
+  .tablewrap{overflow-x:auto;margin-top:.4rem}
+  table{border-collapse:collapse;width:100%;min-width:720px;font-size:.9rem}
+  th{font-family:var(--mono);font-weight:500;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);
+    text-align:left;padding:.9rem .9rem .5rem 0;border-bottom:1px solid var(--ink)}
+  td{padding:.85rem .9rem .85rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+  td.r{font-family:var(--serif);font-weight:600;font-size:1.05rem;white-space:nowrap}
+  td.r a{text-decoration:none}
+  td.r a:hover{color:var(--cobalt);text-decoration:underline}
+  td .for{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  td.what{color:var(--soft);max-width:26rem}
+  td.chk{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--soft);white-space:nowrap}
+  td.chk .ok{color:var(--cobalt)}
+  .gap-note{font-size:.92rem;color:var(--soft);max-width:42rem;padding:1.2rem 0 1.4rem}
+  .gap-note a{color:var(--cobalt)}
+
+  /* ── right now: the living column ────────────────────────────────── */
+  .now{padding-bottom:2rem}
+  .now ul{list-style:none;margin:.6rem 0 0;padding:0;max-width:46rem}
+  .now li{display:grid;grid-template-columns:6.2rem 1fr;gap:1.2rem;padding:.8rem 0;border-top:1px solid var(--rule);font-size:.95rem}
+  .now li:first-child{border-top:none}
+  .now time{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;color:var(--saffron);padding-top:.2rem}
+  .now .done{color:var(--faint);text-decoration:line-through}
+
+  /* ── manifesto interlude ─────────────────────────────────────────── */
+  .creed{padding:3.2rem 0 3.4rem}
+  .creed p.big{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,4.4vw,3.4rem);line-height:1.15;letter-spacing:-.01em;max-width:24ch;margin:0}
+  .creed p.candid{font-style:italic;color:var(--soft);font-size:1rem;max-width:38rem;margin:1.4rem 0 0}
+  .creed p.cred{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:2rem 0 0}
+
+  /* ── footer as second hero ───────────────────────────────────────── */
+  footer{padding:3.4rem 0 2rem}
+  footer .hello{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--saffron)}
+  footer .big{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,6vw,4.6rem);line-height:1.05;letter-spacing:-.015em;margin:.8rem 0 1.6rem;max-width:18ch}
+  footer .big a{text-decoration:none}
+  footer .big a:hover{color:var(--cobalt);text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em}
+  footer .warm{max-width:36rem;color:var(--soft);font-size:.98rem}
+  footer .links{list-style:none;margin:2.2rem 0 0;padding:0;display:flex;gap:2rem;flex-wrap:wrap;font-size:.9rem}
+  footer .links i{font-style:italic;color:var(--faint);font-size:.82rem}
+  footer .fine{border-top:1px solid var(--ink);margin-top:2.6rem;padding-top:1rem;display:flex;gap:1.4rem;flex-wrap:wrap;
+    font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+  footer .fine .push{margin-left:auto}
+  footer .fine a{text-decoration:none}
+  footer .fine a:hover{color:var(--cobalt);text-decoration:underline}
+</style>
+</head>
+<body>
+<!-- Hello, view-sourcer. This site is hand-built by students. Come build with us: hubs@ghil.health -->
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="meta-bar" role="presentation">
+  <div class="wrap">
+    <span><b>GHIL</b> — GLOBAL HEALTH INNOVATION LAB</span>
+    <span class="hidesm">EDITION 001 · EST. JULY 2026</span>
+    <span class="hidesm">ATL ↔ BOS</span>
+    <span class="push">DAY <b id="day">—</b> OF THE LAB</span>
+  </div>
+</div>
+
+<div class="navrow">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="GHIL home">
+      <svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true">
+        <ellipse cx="50" cy="50" rx="15" ry="34" fill="none" stroke="#A9C4E8" stroke-width="4"/>
+        <path d="M79.4 33A34 34 0 1 0 79.4 67" fill="none" stroke="#1450C8" stroke-width="11" stroke-linecap="round"/>
+        <path d="M84 50H60" stroke="#1450C8" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <circle cx="50" cy="50" r="7" fill="#F0A31C"/>
+      </svg>
+      <b>GHIL</b>
+    </a>
+    <nav aria-label="Main">
+      <a href="#index">Programs <i>( 12 )</i></a>
+      <a href="#ledger">Resources <i>( 06 )</i></a>
+      <a href="#now">Now</a>
+      <a href="#invite">Contact</a>
+      <a class="go" href="#invite">[ Start a hub ]</a>
+    </nav>
+  </div>
+</div>
+
+<main id="main">
+
+<div class="stair wrap" role="heading" aria-level="1" aria-label="Global health innovation, open to everyone.">
+  <p class="s1" aria-hidden="true">Global health</p>
+  <p class="s2" aria-hidden="true">Global health innovation</p>
+  <p class="s3" aria-hidden="true">Global health innovation, open</p>
+  <p class="s4">Global health innovation, open to <em>everyone.</em></p>
+  <div class="under">
+    <span class="label">The student-powered lab</span>
+    <p>Students anywhere document real unmet health needs, build frugal solutions with clinician mentors, and run proven public-health playbooks in their own communities. <span class="aside">(Everything we make is free and open. That's the whole point.)</span></p>
+  </div>
+</div>
+
+<section class="manifest-sec" aria-labelledby="h-manifest">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">01</span><h2 id="h-manifest">What GHIL is</h2></div>
+    <div class="manifest">
+      <p class="lead-in">GHIL is:</p>
+      <ol>
+        <li>a lab where students document unmet health needs with clinicians — before anyone builds anything;</li>
+        <li>an open library of those needs, free for any builder on earth;</li>
+        <li>a network of school hubs running public-health tactics proven at national scale;</li>
+        <li>free, forever.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="index" id="index" aria-labelledby="h-index">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">02</span><h2 id="h-index">The index — programs</h2><span class="kept">SIX OF TWELVE SHOWN</span></div>
+    <a class="row" href="#ledger">
+      <span class="no">01</span>
+      <span class="name">The Needs Atlas<small>An open library of vetted unmet health needs, tagged by geography and cost.</small></span>
+      <span class="st"><b>PILOT</b><br>OPENS SEPT 2026</span>
+    </a>
+    <a class="row" href="#invite">
+      <span class="no">02</span>
+      <span class="name">GHIL Hubs<small>School chapters with a kit of proven tactics. One form, five students.</small></span>
+      <span class="st"><b>GROWING</b><br>02 FOUNDING · RECRUITING</span>
+    </a>
+    <a class="row" href="#now">
+      <span class="no">03</span>
+      <span class="name">The Global Challenge<small>Forty-eight hours, every hub at once. Winners enter an eight-week bootcamp.</small></span>
+      <span class="st"><b>PLANNED</b><br>SPRING 2027</span>
+    </a>
+    <a class="row" href="#now">
+      <span class="no">04</span>
+      <span class="name">Signal<small>Donated billboards, transit, and in-flight placements for health messages.</small></span>
+      <span class="st"><b>GROWING</b><br>IN FLIGHT</span>
+    </a>
+    <a class="row" href="#ledger">
+      <span class="no">05</span>
+      <span class="name">The GHIL Review<small>A peer-reviewed, open-access journal for student research.</small></span>
+      <span class="st"><b>PILOT</b><br>SUBMISSIONS 2026</span>
+    </a>
+    <a class="row" href="#ledger">
+      <span class="no">06</span>
+      <span class="name">The Hub Kit<small>Proclamation templates, PSA scripts, event playbooks — packaged.</small></span>
+      <span class="st"><b>SHIPPING</b><br>V1 · AUG 2026</span>
+    </a>
+    <a class="all" href="#index">THE FULL LEDGER OF TWELVE →</a>
+  </div>
+</section>
+
+<section class="ledger" id="ledger" aria-labelledby="h-ledger">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">03</span><h2 id="h-ledger">The ledger — community resources</h2><span class="kept">KEPT BY THE FOUNDING TEAM</span></div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Resource</th><th>For</th><th>What's inside</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="r"><a href="#invite">The Hub Kit</a></td>
+            <td><span class="for">Students</span></td>
+            <td class="what">Proclamation letter templates, PSA scripts, health-fair playbooks, press-outreach guides.</td>
+            <td class="chk"><span class="ok">V1 IN LAYOUT</span> · JUL 2026</td>
+          </tr>
+          <tr>
+            <td class="r"><a href="#ledger">Screening &amp; Prevention Guides</a></td>
+            <td><span class="for">Everyone</span></td>
+            <td class="what">Plain-language guides to screening eligibility and preventive care, linked to CDC and WHO source guidance.</td>
+            <td class="chk"><span class="ok">CLINICAL REVIEW</span> · JUL 2026</td>
+          </tr>
+          <tr>
+            <td class="r"><a href="#ledger">The Needs Atlas</a></td>
+            <td><span class="for">Builders</span></td>
+            <td class="what">Vetted unmet health needs, searchable, free for any hackathon or capstone team.</td>
+            <td class="chk">FIRST 25 IN REVIEW</td>
+          </tr>
+          <tr>
+            <td class="r"><a href="#ledger">Frugal Innovation Cases</a></td>
+            <td><span class="for">Students</span></td>
+            <td class="what">Expert-reviewed studies of world-class care at radical low cost — Aravind, Jaipur Foot, CHW programs.</td>
+            <td class="chk">02 DRAFTING</td>
+          </tr>
+          <tr>
+            <td class="r"><a href="#invite">Mentor With GHIL</a></td>
+            <td><span class="for">Clinicians</span></td>
+            <td class="what">Host a needs-finding fellow, judge a challenge, review a case — two hours to a semester.</td>
+            <td class="chk"><span class="ok">OPEN</span></td>
+          </tr>
+          <tr>
+            <td class="r"><a href="#ledger">Classroom Modules</a></td>
+            <td><span class="for">Educators</span></td>
+            <td class="what">Free curriculum units on global health and frugal innovation for high-school classrooms.</td>
+            <td class="chk">DRAFTING</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="gap-note">This ledger is short because we are young. Every row is real, every date is honest, and the gaps are invitations — missing something your community needs? <a href="#invite">Tell us. We build in the open.</a></p>
+  </div>
+</section>
+
+<section class="now" id="now" aria-labelledby="h-now">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">04</span><h2 id="h-now">Right now at the lab</h2><span class="kept">UPDATED 21 JUL 2026</span></div>
+    <ul>
+      <li><time datetime="2026-07">JUL 2026</time><span>Recruiting the first ten hubs through HOSA and ALCSI networks.</span></li>
+      <li><time datetime="2026-07">JUL 2026</time><span>Hub Kit v1 in layout; proclamation templates drafted and under advisor review.</span></li>
+      <li><time datetime="2026-08">AUG 2026</time><span>First Signal placement in negotiation; first proclamation letters going out.</span></li>
+      <li><time datetime="2026-07">JUL 2026</time><span class="done">Name the lab, draw the mark, ship this site.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="creed" aria-labelledby="h-creed">
+  <div class="wrap">
+    <div class="sec-head" style="border:none;padding:0"><span class="no">05</span><h2 id="h-creed">What we believe</h2></div>
+    <div class="creed" style="padding-top:1.6rem">
+      <p class="big">Proven playbooks, not new theories.</p>
+      <p class="candid">(We're high schoolers and undergrads. Our advantage isn't inventing medicine — it's being part of the largest workforce on earth that nobody has asked to help yet.)</p>
+      <p class="cred">Built by the team behind ALCSI's in-flight PSA campaign and the National Billboard Project · advised by clinicians and researchers</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer id="invite">
+  <div class="wrap">
+    <p class="hello">Hello, friend.</p>
+    <p class="big"><a href="mailto:hubs@ghil.health">Start a hub in your city.</a></p>
+    <p class="warm">Five students and one form — that's how every hub begins. We're real glad you scrolled this far, and we answer every email ourselves: <a href="mailto:hubs@ghil.health">hubs@ghil.health</a></p>
+    <ul class="links">
+      <li><a href="#invite">Newsletter</a> <i>(monthly, short, no spam)</i></li>
+      <li><a href="#invite">Instagram</a> <i>(field photos, when we have them)</i></li>
+      <li><a href="#invite">Press</a> <i>(we answer fast)</i></li>
+      <li><a href="#invite">Donate</a> <i>(soon — 501(c)(3) in progress)</i></li>
+    </ul>
+    <div class="fine">
+      <span>© 2026 GHIL · EDITION 001</span>
+      <span class="push"></span>
+      <a href="#invite">Accessibility</a>
+      <a href="#invite">Español</a>
+      <a href="#invite">Colophon</a>
+      <span>MADE BETWEEN ATLANTA &amp; BOSTON</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* the only script on this page: the day counter */
+  (function(){
+    var d = Math.floor((Date.now() - new Date(2026,6,1))/864e5) + 1;
+    if(d > 0) document.getElementById('day').textContent = String(d).padStart(3,'0');
+  })();
+</script>
+</body>
+</html>
